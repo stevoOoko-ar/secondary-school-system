@@ -1,0 +1,20 @@
+# pythonz
+__pycache__
+*.py[cod]
+*.egg-info/
+venv/
+.venv
+
+# environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+
+# os
+.DS_Store
+Thumbs.db
+
+#logs
+*.log
