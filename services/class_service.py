@@ -31,7 +31,7 @@ def list_classes():
 
 
 def search_classes(form_level=None, stream_name=None):
-    stream_pattern = f"%{stream_name}% " if stream_name else None
+    stream_pattern = f"%{stream_name}%" if stream_name else None
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(

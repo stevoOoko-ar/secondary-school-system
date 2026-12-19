@@ -20,6 +20,7 @@ def examination_menu():
                 int(input("Term (1-3): ").strip()),
                 start,
                 end,
+                input("Exam type (Mid-Term, Term-End, Mock-1, Mock-2, KCSE): ").strip(),
             )
             print("Examination created. ID:", exam_id)
         elif choice == "2":

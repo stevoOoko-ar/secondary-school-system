@@ -1,3 +1,4 @@
 psycopg[binary]
 psycopg
 python-dotenv
+reportlab>=4.0,<5.0

@@ -1,15 +1,10 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 def get_database_config():
-    """
-    retrive postgresql connection settings.
-
-    returns:
-        dict: PostgreSQLconnection configuration
-    """
+    """Return PostgreSQL connection settings."""
 
     required_variables = [
         "DB_HOST",
@@ -17,7 +12,7 @@ def get_database_config():
         "DB_USER",
         "DB_PASSWORD"
     ]
-    database_name = os.getenv("DB_NAME") or os.getenv("BD_NAME")
+    database_name = os.getenv("DB_NAME")
 
     missing_variables = [
         variable for variable in required_variables if not os.getenv(variable)

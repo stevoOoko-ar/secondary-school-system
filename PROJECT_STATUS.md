@@ -1,42 +1,25 @@
 # Project Status
 
-## Phase 1: Audit and compatibility boundaries
+## School-management goals
 
-Implemented:
+The application now has schema migrations, services, authenticated API routes,
+and CLI/browser workflows for:
 
-- Added an explicit attendance unsupported boundary.
-- Added an explicit fees unsupported boundary.
-- Added an explicit application-authentication unsupported boundary.
-- Resolved the live results conflict; the examination-aware table is used.
-- Added a schema compatibility report without changing existing definitions.
-- Added approved additive migration tables for attendance, fees and application users.
-- Implemented attendance, fee and application-user service operations.
-- Added unit tests for feature boundaries and marks validation.
+- Student contact details, guardian relationships, and year/term enrollment.
+- Teacher qualifications, subject assignments, class subject offerings, and
+  class teacher assignments.
+- Daily or period attendance, class attendance sheets, monthly class reports,
+  and individual attendance-rate reports.
+- Term/session examinations, CA/test/exam result components, calculated totals,
+  and configurable grade/remark ranges.
 
-Modified:
+See `README.md` and `SCHEMA_COMPATIBILITY.md` for migration and reporting
+semantics.
 
-- `services/attendance_service.py`
-- `services/fees_service.py`
-- `services/authentication_service.py`
-- `config.py`
-- `database/connection.py`
-- `main.py`
-- `cli/menu.py`
+## Verification still required
 
-Created:
-
-- `services/result_service.py`
-- `tests/test_feature_boundaries.py`
-- `SCHEMA_COMPATIBILITY.md`
-- `database/extensions.sql`
-
-Known blockers:
-
-- Live PostgreSQL metadata could not be queried in the terminal.
-- Live PostgreSQL verification remains pending in the current terminal session.
-- Database-backed integration tests have not yet run.
-
-Next milestone:
-
-- Complete live PostgreSQL verification.
-- Run database-backed integration tests.
+- Apply `database/extensions.sql` to the configured PostgreSQL database after
+  taking a backup.
+- Run database-backed integration tests with `RUN_DB_INTEGRATION_TESTS=1`.
+- Confirm the migration against the deployed PostgreSQL version and existing
+  data before production use.

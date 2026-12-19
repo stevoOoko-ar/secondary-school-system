@@ -1,0 +1,13 @@
+2026-12-15 15:52:28,162 ERROR Database connection or startup failure
+Traceback (most recent call last):
+  File "C:\Users\otien\Desktop\secondary-school-system\main.py", line 19, in check_database_status
+    connection = get_connection()
+  File "C:\Users\otien\Desktop\secondary-school-system\database\connection.py", line 10, in get_connection
+    return psycopg.connect(**get_database_config())
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\otien\Desktop\secondary-school-system\.venv\Lib\site-packages\psycopg\connection.py", line 134, in connect
+    raise new_ex.with_traceback(None)
+psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "school_admin"
+Multiple connection attempts failed. All failures were:
+- host: 'localhost', port: 5432, hostaddr: '::1': connection failed: connection to server at "::1", port 5432 failed: FATAL:  password authentication failed for user "school_admin"
+- host: 'localhost', port: 5432, hostaddr: '127.0.0.1': connection failed: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "school_admin"

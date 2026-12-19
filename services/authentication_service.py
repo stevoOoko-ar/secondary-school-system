@@ -2,6 +2,7 @@
 
 import hashlib
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from database.connection import get_connection
 
@@ -46,13 +47,46 @@ def authenticate(username, password):
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                select user_id, display_name, password_hash
+                select user_id, display_name, password_hash,
+                       failed_login_attempts, locked_until
                 from application_users
                 where lower(username) = %s and is_active = TRUE
                 """,
                 (username.strip().lower(),),
             )
             row = cursor.fetchone()
-    if row and _verify_password(password, row[2]):
-        return {"user_id": row[0], "display_name": row[1]}
+
+            if row is None:
+                return None
+
+            user_id, display_name, stored, failed_attempts, locked_until = row
+            if locked_until and locked_until > datetime.now(timezone.utc):
+                return None
+
+            if _verify_password(password, stored):
+                cursor.execute(
+                    """
+                    update application_users
+                    set failed_login_attempts=0,
+                        locked_until=NULL,
+                        last_login_at=current_timestamp
+                    where user_id=%s
+                    """,
+                    (user_id,),
+                )
+                return {"user_id": user_id, "display_name": display_name}
+
+            failed_attempts = (failed_attempts or 0) + 1
+            lock_until = None
+            if failed_attempts >= 5:
+                lock_until = datetime.now(timezone.utc) + timedelta(minutes=15)
+            cursor.execute(
+                """
+                update application_users
+                set failed_login_attempts=%s,
+                    locked_until=%s
+                where user_id=%s
+                """,
+                (failed_attempts, lock_until, user_id),
+            )
     return None

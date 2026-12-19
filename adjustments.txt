@@ -1,0 +1,135 @@
+Stage 1: Student Identity & Demographics Foundation
+Goal: Ensure every student record is unique, compliant, and actionable for future exams/fees.
+
+Database Changes:
+
+students table:
+Add national_id (string, unique, nullable).
+Add kemis_number (string, unique, nullable).
+Add gender (if not already present).
+Add boarder_status (enum: ‘Boarder’, ‘Day’, ‘Commuter’).
+Add blood_group (enum: ‘A+’, ‘A-’, ‘B+’, etc.).
+Add home_county (string).
+Add home_subcounty (string).
+CLI/API Changes:
+
+Update student registration form to capture these fields.
+Add validation: national_id must match Kenyan ID format (logic varies by era, but for practice, ensure it’s 7–15 digits).
+Add search/filter by boarder_status (useful for fee calculations).
+Why first? These fields are static. You need accurate student identities before you can track fees, exams, or EMIS data.
+
+Stage 2: Guardian & Communication Enhancements
+Goal: Enable school-to-parent communication for fees, results, and discipline.
+
+Database Changes:
+
+guardians table:
+Add phone_number (string).
+Add email (string, nullable).
+student_guardians (linking table):
+Add communication_preference (enum: ‘SMS’, ‘Email’, ‘Both’).
+CLI/API Changes:
+
+Update guardian registration to capture phone/email.
+Add a “Contact List” view for each student showing all guardians and their preferred contact method.
+Why second? You need contact info before you can send fee reminders or results notifications in later stages.
+
+Stage 3: Staff Compliance & Load Management
+Goal: Align teacher records with TSC requirements and manage workload.
+
+Database Changes:
+
+staff table:
+Add ts_number (string, unique, nullable).
+Add qualification (string, e.g., ‘B.Ed. Mathematics’).
+teacher_allocations (if not already detailed):
+Add weekly_periods (integer).
+Add is_form_teacher (boolean).
+CLI/API Changes:
+
+Update teacher registration to require TSC number.
+Add validation: Ensure qualification keyword matches assigned subjects (e.g., if subject is ‘Physics’, qualification should contain ‘Physics’ or ‘Science’).
+Add a “Form Teacher” assignment workflow in class management.
+Why third? Staff data is independent of student data, but you need form teachers assigned before you can implement form-tender-led attendance or conduct tracking.
+
+Stage 4: Fee Structure & M-Pesa Integration
+Goal: Handle term-based fees, mobile money, and bursaries.
+
+Database Changes:
+
+fee_structures table:
+Add academic_year (FK).
+Add term (enum: ‘Term 1’, ‘Term 2’, ‘Term 3’).
+Add boarder_fee (decimal).
+Add day_fee (decimal).
+fee_assessments table:
+Add bursary_amount (decimal, default 0).
+Add sponsor_name (string, nullable).
+Add bursary_type (enum: ‘Government’, ‘Private’, ‘Challenge’, ‘Talent’).
+fee_payments table:
+Add mpesa_receipt_number (string, nullable).
+Add payment_date (datetime).
+CLI/API Changes:
+
+Update fee creation to allow term-specific and boarder/day-specific amounts.
+Add payment recording with M-Pesa receipt field.
+Add a “Fee Balance” report per student per term.
+Add bursary entry during student assessment.
+Why fourth? Fees are term-aware. You need to know if a student is a boarder or day student (Stage 1) and have their term enrollment (existing) to calculate fees correctly.
+
+Stage 5: Examination Types & Kenyan Grading Scale
+Goal: Support Mid-term, Mock, KCSE, and the 8-point grading system.
+
+Database Changes:
+
+examinations table:
+Add exam_type (enum: ‘Mid-Term’, ‘Term-End’, ‘Mock-1’, ‘Mock-2’, ‘KCSE’).
+grading_scales table:
+Add scale_name (e.g., ‘KCSE 8-Point’).
+Add rows for: A (80–100), A- (75–79), B+ (70–74), B (65–69), B- (60–64), C+ (55–59), C (50–54), D (45–49), F (0–44).
+results table:
+Add aggregate (decimal, calculated).
+Add division (enum: ‘I’, ‘II’, ‘III’, ‘IV’, ‘E’, ‘NULL’).
+Add class_position (integer).
+Add form_position (integer).
+CLI/API Changes:
+
+Update exam creation to include exam_type.
+Add a grading scale configuration interface.
+Add result entry with automatic aggregation and division calculation.
+Add a “ KCSE Candidate List” view showing students entered for KCSE with their predicted division.
+Why fifth? You need the grading scale and exam types before you can calculate divisions. This is critical for Form 4 students.
+
+Stage 6: Attendance & Conduct Tracking
+Goal: Track daily attendance and term-end conduct grades.
+
+Database Changes:
+
+attendance table:
+Add absence_reason (string, nullable).
+conduct_grades table:
+Add student_id (FK).
+Add academic_year (FK).
+Add term (enum).
+Add grade (enum: ‘A’, ‘B’, ‘C’, ‘D’, ‘E’).
+Add remarks (string, nullable).
+CLI/API Changes:
+
+Update attendance recording to allow adding an absence reason.
+Add a “Conduct Grade” entry form for form teachers per term.
+Add a “Term Attendance Report” showing % attendance per student.
+Why sixth? Conduct grades are term-end assessments. You need attendance history to calculate attendance percentages, which often influence conduct.
+
+Stage 7: EMIS Export & Compliance Reporting
+Goal: Generate data for government returns (TSC EMIS Form A).
+
+Database Changes:
+
+No new tables needed. Use existing data.
+CLI/API Changes:
+
+Add a “Export EMIS Form A” button in reports.
+Generate a CSV/Excel with columns: School Name, TSC No., Staff Count, Student Count by Gender, Boarder/Day Count, Class Size, Infrastructure details (if you add infrastructure fields later).
+Add a “KCSE Entry List” export for KNEC registration.
+Why last? This relies on all previous data being accurate. It’s a reporting layer, not a core transactional change.
+

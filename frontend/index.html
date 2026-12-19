@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Northstar School | Management</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="login-screen" id="login-screen">
+    <section class="login-card">
+      <a class="brand login-brand" href="/" aria-label="Northstar School">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7.3-4.8 12-11 14C9.8 27 5 22.3 5 15V7l11-4Z" fill="currentColor"/><path d="m10 17 4 4 8-10" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Northstar</strong><small>School management</small></span>
+      </a>
+      <div class="login-heading"><span class="eyebrow">Welcome back</span><h1>Sign in to your school</h1><p>Use your school application account to continue.</p></div>
+      <form id="login-form" method="post" action="/api/auth/login">
+        <div class="field"><label for="login-username">Username</label><input id="login-username" name="username" autocomplete="username" required></div>
+        <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required></div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="button button-primary login-submit" type="submit">Sign in</button>
+      </form>
+      <p class="login-help">Sign-in accounts are created by the system administrator.</p>
+    </section>
+  </main>
+
+  <div class="app" id="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="overview" aria-label="Northstar School home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7.3-4.8 12-11 14C9.8 27 5 22.3 5 15V7l11-4Z" fill="currentColor"/><path d="m10 17 4 4 8-10" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Northstar</strong><small>School management</small></span>
+      </a>
+
+      <div class="nav-caption">Workspace</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+        <div class="nav-caption nav-caption-spaced">School</div>
+        <button class="nav-item" type="button" data-page="students"><span class="nav-icon">♙</span>Students <span class="nav-count" id="student-count"></span></button>
+        <button class="nav-item" type="button" data-page="guardians"><span class="nav-icon">♡</span>Guardians</button>
+        <button class="nav-item" type="button" data-page="teachers"><span class="nav-icon">♧</span>Teachers</button>
+        <button class="nav-item" type="button" data-page="classes"><span class="nav-icon">▦</span>Classes</button>
+        <button class="nav-item" type="button" data-page="enrollments"><span class="nav-icon">⇄</span>Enrollments</button>
+        <button class="nav-item" type="button" data-page="subjects"><span class="nav-icon">▤</span>Subjects</button>
+        <div class="nav-caption nav-caption-spaced">Academics</div>
+        <button class="nav-item" type="button" data-page="attendance"><span class="nav-icon">✓</span>Attendance</button>
+        <button class="nav-item" type="button" data-page="examinations"><span class="nav-icon">▧</span>Examinations</button>
+        <button class="nav-item" type="button" data-page="results"><span class="nav-icon">⌁</span>Results</button>
+        <button class="nav-item" type="button" data-page="fees"><span class="nav-icon">◉</span>Fees</button>
+        <button class="nav-item" type="button" data-page="reports"><span class="nav-icon">▥</span>Reports</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="demo-card">
+          <span class="demo-dot"></span>
+          <div><strong>Database workspace</strong><small>Authenticated session</small></div>
+        </div>
+        <button class="reset-button" type="button" data-action="logout">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="mobile-menu" type="button" data-action="toggle-sidebar" aria-label="Toggle navigation">☰</button>
+        <div class="topbar-context"><span class="topbar-dot"></span> Academic year <strong id="academic-year">-</strong></div>
+        <div class="topbar-right">
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Search students, staff..." autocomplete="off">
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="profile-chip"><span class="avatar" id="profile-initials">SS</span><span><strong id="profile-name">School user</strong><small>School administrator</small></span><span class="chevron">⌄</span></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="sync-status" id="sync-status" data-state="connected" role="status" aria-live="polite">
+          <span class="sync-indicator" aria-hidden="true"></span>
+          <strong id="sync-status-label">Connected</strong>
+          <span id="sync-status-detail">No changes saved this session</span>
+        </div>
+        <section id="page-content" aria-live="polite"></section>
+      </main>
+      <footer class="footer"><span>Northstar School Management</span><span>PostgreSQL · Academic year <span id="footer-year">-</span></span></footer>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading">
+        <div><span class="eyebrow" id="modal-eyebrow">Manage records</span><h2 id="modal-title">Add record</h2></div>
+        <button class="icon-button" type="button" data-action="close-modal" aria-label="Close dialog">×</button>
+      </div>
+      <form id="record-form">
+        <div class="form-grid" id="form-fields"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">Save record</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
